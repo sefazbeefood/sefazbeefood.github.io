@@ -13,3 +13,14 @@ e mande os links novos ao time.
 Versões locais (só neste PC): pastas "MONITOR SEFAZ" (porta 8765) e
 "MONITOR SEFAZ TECNOSPEED" (porta 8766), que iniciam com o Windows.
 A pasta "MONITOR SEFAZ NUVEM" era o plano antigo com a Oracle e não é mais usada.
+
+QUEM DISPARA A COLETA (a cada 15 min)
+  O agendamento próprio do GitHub não dispara neste repositório. Quem dispara é o
+  cron-job.org (conta grátis do hadonias), cronjob "Coleta Monitor SEFAZ BeeFood":
+  POST https://api.github.com/repos/sefazbeefood/sefazbeefood.github.io/actions/workflows/coletar.yml/dispatches
+  corpo {"ref":"main"} · cabeçalho Authorization: Bearer <token do GitHub>
+  O token é o "Disparador coleta SEFAZ" (GitHub > Settings > Developer settings >
+  Fine-grained tokens), só com Actions neste repositório. VENCE EM 22/12/2027:
+  antes disso, gere outro token igual e troque no cronjob (EDIT > ADVANCED > Headers).
+  Se a coleta parar: veja o HISTORY do cronjob no cron-job.org, ou clique em
+  "Run workflow" em Actions > Coletar status SEFAZ no GitHub.
