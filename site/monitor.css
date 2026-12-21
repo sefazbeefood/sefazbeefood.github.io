@@ -102,3 +102,14 @@ button.btn { cursor:pointer; font-family:inherit; }
 .btn.fechar { cursor:pointer; background:var(--fora); color:#fff; padding:6px 12px; }
 .subtela iframe { flex:1; width:100%; border:0; background:#fff; }
 .subtela-nota { margin:0; padding:6px 14px; font-size:12px; color:var(--muted); background:#fff3cc; }
+
+/* menu entre as visões */
+.menu-fontes { position:relative; z-index:2; display:flex; justify-content:center; gap:8px; flex-wrap:wrap; padding:14px 16px 0; }
+.menu-fontes a { text-decoration:none; font-weight:800; font-size:14px; padding:8px 18px; border-radius:999px; border:2px solid var(--preto); background:var(--card); color:var(--preto); box-shadow:0 3px 0 rgba(30,26,18,.25); }
+.menu-fontes a:hover { background:var(--mel-claro); }
+.menu-fontes a[aria-current="page"] { background:var(--preto); color:var(--mel-claro); }
+.tabela-unificada { min-width:760px; }
+.tabela-unificada th:nth-child(n+3), .tabela-unificada td:nth-child(n+3) { width:auto; }
+.tabela-unificada th:last-child, .tabela-unificada td:last-child { text-align:left; }
+.fontes-det { margin:0 0 6px !important; line-height:1.7; }
+.tag-fonte { font-size:11px; font-weight:800; padding:2px 8px; border-radius:6px; background:var(--preto); color:var(--mel-claro); }

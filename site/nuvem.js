@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var FONTE = document.currentScript.getAttribute('data-fonte') || 'oficial';
-  var OUTRA = FONTE === 'oficial' ? './tecnospeed.html' : './';
+  var OUTRA = FONTE === 'oficial' ? './tecnospeed.html' : './oficial.html';
   var CICLO = 10;
   var VELHO_MIN = 20;
 
@@ -79,8 +79,17 @@
       .then(decifrar)
       .then(function (tudo) {
         if (s.onopen) s.onopen();
-        var dados = tudo[FONTE === 'oficial' ? 'oficial' : 'tecnospeed'];
-        var hist = tudo[FONTE === 'oficial' ? 'historicoOficial' : 'historicoTecno'] || [];
+        var dados, hist;
+        if (FONTE === 'unificado') {
+          // as duas fontes juntas; histórico misturado, marcado com a fonte
+          dados = { agora: tudo.oficial.agora, oficial: tudo.oficial, tecnospeed: tudo.tecnospeed, fontes: { nfe: { erro: null } } };
+          hist = (tudo.historicoOficial || []).map(function (h) { h.fonte = 'Oficial'; return h; })
+            .concat((tudo.historicoTecno || []).map(function (h) { h.fonte = 'Tecnospeed'; return h; }))
+            .sort(function (a, b) { return a.em < b.em ? 1 : a.em > b.em ? -1 : 0; });
+        } else {
+          dados = tudo[FONTE === 'oficial' ? 'oficial' : 'tecnospeed'];
+          hist = tudo[FONTE === 'oficial' ? 'historicoOficial' : 'historicoTecno'] || [];
+        }
         if (primeira) {
           s.emitir('historico', hist);
           ultimoEvento = hist.length ? hist[0].em : '';

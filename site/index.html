@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Monitor SEFAZ — BeeFood</title>
+<title>Monitor SEFAZ Unificado — BeeFood</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4 92 28v44L50 96 8 72V28z' fill='%23f5b800' stroke='%231e1a12' stroke-width='8'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="estilo.css">
 <link rel="stylesheet" href="monitor.css">
@@ -14,8 +14,14 @@
 <div class="enxame" id="enxame" aria-hidden="true"></div>
 <header class="banner" aria-label="Banner">
 
-    <div class="titulo"><h1 class="marca">BEEFOOD</h1><p class="subtitulo">Monitor SEFAZ · NF-e e NFC-e</p></div>
+    <div class="titulo"><h1 class="marca">BEEFOOD</h1><p class="subtitulo">Monitor SEFAZ · Oficial + Tecnospeed</p></div>
   </header>
+<nav class="menu-fontes" aria-label="Visões do monitor">
+  <a href="./" aria-current="page">Unificado</a>
+  <a href="./oficial.html">Oficial (SEFAZ)</a>
+  <a href="./tecnospeed.html">Tecnospeed</a>
+</nav>
+
 <main>
   <section class="grupo painel" aria-label="Resumo">
     <h2>Situação agora <span id="aoVivo" class="aovivo off"><i></i><b>Conectando…</b></span></h2>
@@ -52,6 +58,7 @@
       <div id="mapa" class="mapa"></div>
       <div class="legenda">
         <p><b>Cada estado mostra duas faixas:</b></p>
+        <p>Cada faixa mostra a pior situação entre a fonte oficial e a Tecnospeed.</p>
         <p><span class="faixa-ex">NF-e</span> em cima e <span class="faixa-ex">NFC-e</span> embaixo.</p>
         <p><i class="bola online"></i> Funcionando</p>
         <p><i class="bola instavel"></i> Instável / lento</p>
@@ -67,22 +74,15 @@
       <input id="busca" class="busca" type="search" placeholder="Buscar estado ou sigla…" autocomplete="off">
       <label class="chk"><input type="checkbox" id="soProblema"> Só com problema</label>
     </div>
-    <table class="tabela-uf">
-      <thead><tr><th>UF</th><th>Estado</th><th>NF-e</th><th>NFC-e</th></tr></thead>
+    <div class="rolar"><table class="tabela-uf tabela-unificada">
+      <thead><tr><th>UF</th><th>Estado</th><th>NF-e oficial</th><th>NF-e Tecnospeed</th><th>NFC-e oficial</th><th>NFC-e Tecnospeed</th></tr></thead>
       <tbody id="linhas"></tbody>
-    </table>
+    </table></div>
   </section>
 
-  <section class="grupo" aria-label="Autorizadores">
-    <h2>Autorizadores NF-e (Portal Nacional) e contingência</h2>
-    <div class="rolar"><table class="tabela-aut" id="tabAut"></table></div>
-    <p class="nota">SVRS atende os estados sem servidor próprio; SVAN atende o MA. SVC-AN e SVC-RS são os ambientes de contingência.</p>
-  </section>
-
-  <section class="grupo" aria-label="Servidores NFC-e">
-    <h2>Servidores NFC-e (teste de conexão)</h2>
-    <div class="rolar"><table class="tabela-nfce" id="tabNfce"></table></div>
-    <p class="nota">Os servidores da SEFAZ só atendem quem tem certificado digital. Sem certificado, um servidor no ar responde recusando a conexão, e isso já mostra que ele está funcionando. Sem resposta em 20 s, conexão recusada ou erro 502/503/504 contam como falha. Duas falhas seguidas confirmam a queda.</p>
+  <section class="grupo" aria-label="Como ler">
+    <h2>Como ler a visão unificada</h2>
+    <p class="nota" style="padding-top:14px">Oficial = Portal Nacional da NF-e e teste de conexão nos servidores de NFC-e da SEFAZ. Tecnospeed = notas de teste enviadas pela Tecnospeed, com o tempo de resposta (acima de 2 s já conta como "lento"). O resumo e o mapa mostram a pior situação entre as duas fontes. Para ver os detalhes de cada uma, use o menu no topo (Oficial ou Tecnospeed).</p>
   </section>
 
   <section class="grupo" aria-label="Histórico">
@@ -99,16 +99,15 @@
       <button type="button" class="aba" data-doc="nfce" role="tab">NFC-e</button>
     </span>
     <a id="tecnoNovaAba" class="btn claro" href="https://monitor.tecnospeed.com.br/?filter-doc=nfe" target="_blank" rel="noopener">Abrir em nova aba</a>
-    <a class="btn claro" href="http://localhost:8766" target="_blank" rel="noopener" title="Versão BeeFood com os dados da Tecnospeed">Versão BeeFood Tecnospeed</a>
     <button type="button" class="btn fechar" id="fecharSubtela" aria-label="Fechar">✕</button>
   </div>
   <iframe id="tecnoFrame" title="Monitor SEFAZ Tecnospeed" referrerpolicy="no-referrer"></iframe>
   <p class="subtela-nota">Página do site monitor.tecnospeed.com.br, mostrada aqui dentro. Ela se atualiza sozinha. Se pedir login ou não carregar, use "Abrir em nova aba".</p>
 </dialog>
 
-<footer>Monitor SEFAZ · BeeFood — Fontes: Portal Nacional da NF-e (disponibilidade) e servidores NFC-e das SEFAZ</footer>
+<footer>Monitor SEFAZ Unificado · BeeFood — Fontes: Portal Nacional da NF-e, servidores NFC-e das SEFAZ e monitor público da Tecnospeed</footer>
 <script src="abelhas.js"></script>
-<script src="nuvem.js" data-fonte="oficial"></script>
-<script src="app.js"></script>
+<script src="nuvem.js" data-fonte="unificado"></script>
+<script src="unificado.js"></script>
 </body>
 </html>
