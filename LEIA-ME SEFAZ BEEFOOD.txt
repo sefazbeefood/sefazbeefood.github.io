@@ -1,0 +1,15 @@
+﻿SEFAZ BEEFOOD - Monitor SEFAZ (NF-e e NFC-e) do suporte BeeFood
+===============================================================
+Site (privado):  https://sefazbeefood.github.io/
+Links com a chave para o time:  privado\LINKS DO TIME.txt  (NÃO enviar para o GitHub)
+Código online:  https://github.com/sefazbeefood/sefazbeefood.github.io
+  - ramo "main": código do site e do coletor
+  - ramo "dados": status criptografado, atualizado a cada ~5 min pelo GitHub Actions
+
+Para mudar algo no site: edite a pasta "site" e envie (git push) para o ramo main.
+Para trocar a chave: altere o secret CHAVE_ACESSO no GitHub e o arquivo privado\chave.txt,
+e mande os links novos ao time.
+
+Versões locais (só neste PC): pastas "MONITOR SEFAZ" (porta 8765) e
+"MONITOR SEFAZ TECNOSPEED" (porta 8766), que iniciam com o Windows.
+A pasta "MONITOR SEFAZ NUVEM" era o plano antigo com a Oracle e não é mais usada.
