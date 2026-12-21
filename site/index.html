@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor SEFAZ — BeeFood</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4 92 28v44L50 96 8 72V28z' fill='%23f5b800' stroke='%231e1a12' stroke-width='8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="monitor.css">
+</head>
+<body>
+<div class="enxame" id="enxame" aria-hidden="true"></div>
+<header class="banner" aria-label="Banner">
+
+    <div class="titulo"><h1 class="marca">BEEFOOD</h1><p class="subtitulo">Monitor SEFAZ · NF-e e NFC-e</p></div>
+  </header>
+<main>
+  <section class="grupo painel" aria-label="Resumo">
+    <h2>Situação agora <span id="aoVivo" class="aovivo off"><i></i><b>Conectando…</b></span></h2>
+    <div class="contadores">
+      <div class="contador fora"><strong id="cNfeFora">–</strong><span>NF-e fora</span></div>
+      <div class="contador fora"><strong id="cNfceFora">–</strong><span>NFC-e fora</span></div>
+      <div class="contador instavel"><strong id="cInst">–</strong><span>Instáveis</span></div>
+      <div class="contador online"><strong id="cOk">–</strong><span>Estados 100% ok</span></div>
+    </div>
+    <div class="relogio" aria-live="off">
+      <span class="relogio-txt" id="relogioTxt">Próxima atualização em <b id="contador">10</b> s</span>
+      <span class="relogio-barra"><i id="relogioBarra"></i></span>
+    </div>
+    <div class="barra">
+      <span id="infoFontes" class="info">Aguardando a primeira leitura…</span>
+      <span class="acoes">
+        <button class="btn" id="btnAtualizar" type="button">Atualizar agora</button>
+        <button class="btn claro" id="btnAlertas" type="button">Ativar alertas</button>
+        <button class="btn claro" id="btnSom" type="button" aria-pressed="true">Som: ligado</button>
+        <button class="btn tecno" id="btnTecno" type="button">Ver no Tecnospeed ↗</button>
+      </span>
+    </div>
+    <p id="aviso" class="aviso" hidden></p>
+  </section>
+
+  <section class="grupo" aria-label="Estados com problema">
+    <h2>Estados com servidor caído ou instável</h2>
+    <div id="problemas" class="problemas"><p class="tudo-ok">Carregando…</p></div>
+  </section>
+
+  <section class="grupo" aria-label="Mapa">
+    <h2>Mapa do Brasil</h2>
+    <div class="mapa-area">
+      <div id="mapa" class="mapa"></div>
+      <div class="legenda">
+        <p><b>Cada estado mostra duas faixas:</b></p>
+        <p><span class="faixa-ex">NF-e</span> em cima e <span class="faixa-ex">NFC-e</span> embaixo.</p>
+        <p><i class="bola online"></i> Funcionando</p>
+        <p><i class="bola instavel"></i> Instável / lento</p>
+        <p><i class="bola fora"></i> Fora do ar</p>
+        <p><i class="bola desconhecido"></i> Sem leitura</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="grupo" aria-label="Todos os estados">
+    <h2>Todos os estados</h2>
+    <div class="filtros">
+      <input id="busca" class="busca" type="search" placeholder="Buscar estado ou sigla…" autocomplete="off">
+      <label class="chk"><input type="checkbox" id="soProblema"> Só com problema</label>
+    </div>
+    <table class="tabela-uf">
+      <thead><tr><th>UF</th><th>Estado</th><th>NF-e</th><th>NFC-e</th></tr></thead>
+      <tbody id="linhas"></tbody>
+    </table>
+  </section>
+
+  <section class="grupo" aria-label="Autorizadores">
+    <h2>Autorizadores NF-e (Portal Nacional) e contingência</h2>
+    <div class="rolar"><table class="tabela-aut" id="tabAut"></table></div>
+    <p class="nota">SVRS atende os estados sem servidor próprio; SVAN atende o MA. SVC-AN e SVC-RS são os ambientes de contingência.</p>
+  </section>
+
+  <section class="grupo" aria-label="Servidores NFC-e">
+    <h2>Servidores NFC-e (teste de conexão)</h2>
+    <div class="rolar"><table class="tabela-nfce" id="tabNfce"></table></div>
+    <p class="nota">Os servidores da SEFAZ só atendem quem tem certificado digital. Sem certificado, um servidor no ar responde recusando a conexão, e isso já mostra que ele está funcionando. Sem resposta em 20 s, conexão recusada ou erro 502/503/504 contam como falha. Duas falhas seguidas confirmam a queda.</p>
+  </section>
+
+  <section class="grupo" aria-label="Histórico">
+    <h2>Histórico de quedas e retornos</h2>
+    <ul id="historico" class="historico"><li class="vazio-h">Nenhuma mudança registrada ainda.</li></ul>
+  </section>
+</main>
+
+<dialog id="subtela" class="subtela" aria-label="Monitor SEFAZ da Tecnospeed">
+  <div class="subtela-topo">
+    <strong>Monitor SEFAZ · Tecnospeed</strong>
+    <span class="abas" role="tablist">
+      <button type="button" class="aba ativa" data-doc="nfe" role="tab">NF-e</button>
+      <button type="button" class="aba" data-doc="nfce" role="tab">NFC-e</button>
+    </span>
+    <a id="tecnoNovaAba" class="btn claro" href="https://monitor.tecnospeed.com.br/?filter-doc=nfe" target="_blank" rel="noopener">Abrir em nova aba</a>
+    <a class="btn claro" href="http://localhost:8766" target="_blank" rel="noopener" title="Versão BeeFood com os dados da Tecnospeed">Versão BeeFood Tecnospeed</a>
+    <button type="button" class="btn fechar" id="fecharSubtela" aria-label="Fechar">✕</button>
+  </div>
+  <iframe id="tecnoFrame" title="Monitor SEFAZ Tecnospeed" referrerpolicy="no-referrer"></iframe>
+  <p class="subtela-nota">Página do site monitor.tecnospeed.com.br, mostrada aqui dentro. Ela se atualiza sozinha. Se pedir login ou não carregar, use "Abrir em nova aba".</p>
+</dialog>
+
+<footer>Monitor SEFAZ · BeeFood — Fontes: Portal Nacional da NF-e (disponibilidade) e servidores NFC-e das SEFAZ</footer>
+<script src="abelhas.js"></script>
+<script src="nuvem.js" data-fonte="oficial"></script>
+<script src="app.js"></script>
+</body>
+</html>
