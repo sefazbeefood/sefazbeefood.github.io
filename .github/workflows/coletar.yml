@@ -2,11 +2,12 @@ name: Coletar status SEFAZ
 
 on:
   schedule:
-    - cron: '2-59/5 * * * *'   # a cada 5 min, fora dos minutos "redondos" (o GitHub pode atrasar alguns minutos)
+    - cron: '2-59/5 * * * *'   # reserva: religa a coleta se a corrente abaixo parar
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: write   # para cada coleta disparar a próxima
 
 concurrency:
   group: coleta
@@ -15,8 +16,11 @@ concurrency:
 jobs:
   coletar:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 9
     steps:
+      - name: Marcar o início
+        run: echo "INICIO=$(date +%s)" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
@@ -54,3 +58,12 @@ jobs:
             git commit -q --allow-empty -m "manter coleta ativa"
             git push -q origin HEAD:${{ github.ref_name }}
           fi
+
+      - name: Agendar a próxima coleta (a cada ~5 min, mesmo se esta falhar)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ESPERA=$(( 285 - ( $(date +%s) - INICIO ) ))
+          if [ "$ESPERA" -gt 0 ]; then sleep "$ESPERA"; fi
+          gh workflow run coletar.yml --repo "${{ github.repository }}" --ref "${{ github.ref_name }}"
