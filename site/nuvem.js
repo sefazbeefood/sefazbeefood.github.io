@@ -100,10 +100,11 @@
           var novos = hist.filter(function (h) { return h.em > ultimoEvento; });
           if (novos.length) { ultimoEvento = novos[0].em; s.emitir('eventos', novos); }
         }
-        // aviso se o GitHub atrasou a coleta
+        // aviso se a coleta atrasou
         var idadeMin = (Date.now() - new Date(dados.agora).getTime()) / 60000;
         if (idadeMin > VELHO_MIN) {
-          dados.fontes.nfe.erro = 'Atenção: dados coletados há ' + Math.round(idadeMin) + ' min. O GitHub às vezes atrasa a coleta automática; a próxima deve chegar em breve.';
+          dados.fontes.nfe.erro = 'A coleta é automática e pode atrasar, dependendo do servidor. Última atualização às ' +
+            new Date(dados.agora).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '.';
         }
         dados.proximaEm = new Date(Date.now() + CICLO * 1000).toISOString();
         dados.cicloSeg = CICLO;
