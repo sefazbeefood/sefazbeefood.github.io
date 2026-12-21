@@ -13,7 +13,9 @@
   var URL_DADOS;
   if (/\.github\.io$/i.test(location.hostname)) {
     var dono = location.hostname.split('.')[0];
-    var repo = location.pathname.split('/')[1] || (dono + '.github.io');
+    var seg = location.pathname.split('/')[1] || '';
+    // site na raiz (<dono>.github.io): o primeiro trecho é um arquivo (oficial.html) ou vazio
+    var repo = (!seg || /\./.test(seg)) ? (dono + '.github.io') : seg;
     URL_DADOS = 'https://raw.githubusercontent.com/' + dono + '/' + repo + '/dados/status.enc';
   } else {
     URL_DADOS = 'status.enc'; // teste local
