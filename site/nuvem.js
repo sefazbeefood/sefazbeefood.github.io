@@ -1,13 +1,13 @@
 // Monitor SEFAZ — BeeFood · versão GitHub Pages (sem servidor)
 // Substitui o "tempo real" do servidor: a cada 10 s busca os dados criptografados que o
-// GitHub Actions grava a cada ~5 min, decifra com a chave do link e entrega à página
+// GitHub Actions grava a cada ~15 min, decifra com a chave do link e entrega à página
 // no mesmo formato de antes (eventos status / historico / eventos / ciclo).
 (function () {
   'use strict';
   var FONTE = document.currentScript.getAttribute('data-fonte') || 'oficial';
   var OUTRA = FONTE === 'oficial' ? './tecnospeed.html' : './oficial.html';
   var CICLO = 10;
-  var VELHO_MIN = 20;
+  var VELHO_MIN = 40;
 
   // de onde vêm os dados: https://<dono>.github.io/<repo>/  ->  ramo "dados" do repositório
   var URL_DADOS;

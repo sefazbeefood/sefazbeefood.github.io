@@ -59,7 +59,7 @@
     var fo = dados.oficial.fontes, ft = dados.tecnospeed.fontes;
     $('infoFontes').innerHTML = 'Oficial: Portal Nacional + servidores NFC-e, coletado às <b>' + hora(fo.nfe.consultadoEm) + '</b>' +
       (fo.nfe.ultimaVerificacaoPortal ? ' (portal: ' + esc(fo.nfe.ultimaVerificacaoPortal) + ')' : '') +
-      '<br>Tecnospeed: coletado às <b>' + hora(ft.nfe.consultadoEm) + '</b> · coleta automática a cada ~5 min';
+      '<br>Tecnospeed: coletado às <b>' + hora(ft.nfe.consultadoEm) + '</b> · coleta automática a cada ~15 min';
     var avisos = [dados.fontes.nfe.erro, fo.nfe.erro, ft.nfe.erro, ft.nfce.erro].filter(Boolean);
     $('aviso').hidden = !avisos.length;
     $('aviso').textContent = avisos.join(' · ');
