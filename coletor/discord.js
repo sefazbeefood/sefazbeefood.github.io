@@ -7,6 +7,7 @@
 //  - o mesmo estado/documento só é avisado de novo se piorar, ou se cair outra vez depois do aviso de volta;
 //  - se o mesmo servidor continuar com problema em 2 coletas seguidas, marca @here (uma vez por queda);
 //  - "voltou ao normal" só sai depois de 2 coletas normais seguidas (~15 min), para não anunciar volta falsa.
+// Bolinhas: 🟡 lentidão/instável · 🔴 caiu (fora do ar) · 🟢 tudo certo
 'use strict';
 const SITE = 'https://sefazbeefood.github.io/';
 const VALIDADE_MS = 120 * 60000;
@@ -70,10 +71,10 @@ function mensagem(novos, agora, continua) {
   }
   const fora = novos.some(p => p.status === 'fora');
   let linhas = [...grupos.values()].sort((a, b) => PESO[b.status] - PESO[a.status]).map(g =>
-    (g.status === 'fora' ? '🔴 ' : '🟡 ') + '**' + (g.doc === 'nfe' ? 'NF-e' : 'NFC-e') + (g.status === 'fora' ? ' fora do ar' : ' instável') +
+    (g.status === 'fora' ? '🔴 ' : '🟡 ') + '**' + (g.doc === 'nfe' ? 'NF-e' : 'NFC-e') + (g.status === 'fora' ? ' fora do ar' : ' lenta/instável') +
     ':** ' + g.ufs.join(', ') + '\n' + g.motivo).join('\n\n');
   if (linhas.length > 3500) linhas = linhas.slice(0, 3500) + '…';
-  const titulo = continua ? (fora ? '🚨 SEFAZ continua fora do ar' : '🚨 SEFAZ continua instável') : (fora ? '🔴 SEFAZ fora do ar' : '🟡 SEFAZ instável');
+  const titulo = continua ? (fora ? '🔴 SEFAZ continua fora do ar' : '🟡 SEFAZ continua lenta/instável') : (fora ? '🔴 SEFAZ fora do ar' : '🟡 SEFAZ lenta/instável');
   return corpo(titulo, linhas, fora ? 0xd62828 : 0xffc107, agora);
 }
 function mensagemVolta(voltaram, agora) {
@@ -81,7 +82,7 @@ function mensagemVolta(voltaram, agora) {
     const ufs = voltaram.filter(p => p.doc === doc).map(p => p.uf);
     return ufs.length ? '🟢 **' + nome + ' funcionando:** ' + ufs.join(', ') : '';
   }).filter(Boolean).join('\n');
-  return corpo('✅ SEFAZ voltou ao normal', linhas, 0x2e9e4f, agora);
+  return corpo('🟢 SEFAZ voltou ao normal', linhas, 0x2e9e4f, agora);
 }
 function corpo(titulo, texto, cor, agora) {
   return {
@@ -111,7 +112,7 @@ async function avisar({ webhook, teste, oficial, tecno, memoria, retestar, agora
   if (!webhook) { console.log('Discord: segredo DISCORD_WEBHOOK não configurado, nenhum aviso enviado.'); return memoria; }
   try {
     if (teste) {
-      await envio(webhook, corpo('✅ Teste do aviso SEFAZ', 'Os avisos de instabilidade da SEFAZ vão chegar neste canal.', 0x2e9e4f, agora));
+      await envio(webhook, corpo('🟢 Teste do aviso SEFAZ', 'Os avisos de instabilidade da SEFAZ vão chegar neste canal.', 0x2e9e4f, agora));
       console.log('Discord: mensagem de teste enviada.');
     }
     const naoConfirmados = await retestar();
