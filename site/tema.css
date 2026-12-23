@@ -58,3 +58,38 @@
 [data-tema="escuro"] .menu-fontes a { border-color:var(--borda); color:var(--text); }
 [data-tema="escuro"] .menu-fontes a:hover { background:#2b1719; }
 [data-tema="escuro"] .menu-fontes a[aria-current="page"] { background:#c81e2e; color:#fff; }
+
+/* ---------- tema principal: telas amarelas com detalhes em preto ---------- */
+[data-tema="claro"] { --card:#ffe27a; --muted:#54430f; --line:#d9a514; --verde-esc:#0b5429; --verm-esc:#9c1212; }
+[data-tema="claro"] .banner, [data-tema="claro"] footer { background-color:var(--mel); color:var(--preto); }
+[data-tema="claro"] .banner { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%231e1a12' stroke-opacity='.16' stroke-width='2'/%3E%3C/svg%3E"); }
+[data-tema="claro"] .marca { background:none; color:var(--preto); filter:drop-shadow(0 3px 0 rgba(255,241,166,.9)); }
+[data-tema="claro"] .subtitulo { color:var(--preto); }
+[data-tema="claro"] .grupo h2 { background:var(--mel); color:var(--preto); border-bottom:3px solid var(--preto); }
+[data-tema="claro"] .grupo h2::before { background:var(--preto); }
+[data-tema="claro"] .aovivo { color:var(--verde-esc); }
+[data-tema="claro"] .aovivo.off { color:var(--verm-esc); }
+[data-tema="claro"] :is(th, .tabela-uf tr.regiao td, .subtela-nota) { background:#ffd23f; color:var(--preto); }
+[data-tema="claro"] tbody tr:hover td { background:#ffd84d; }
+[data-tema="claro"] .cartao { background:#ffedab; }
+[data-tema="claro"] .busca { background:#fff3c4; color:var(--preto); }
+[data-tema="claro"] .busca::placeholder { color:var(--muted); opacity:1; }
+[data-tema="claro"] .relogio-barra { background:#fff3c4; }
+[data-tema="claro"] .relogio-barra i { background:repeating-linear-gradient(-45deg, var(--preto) 0 10px, var(--mel) 10px 20px); }
+[data-tema="claro"] .tudo-ok { color:var(--verde-esc); }
+/* contadores em preto: as cores da situação continuam legíveis */
+[data-tema="claro"] .contador { background:var(--preto); }
+[data-tema="claro"] .contador span { color:var(--mel-claro); }
+[data-tema="claro"] .contador.fora strong { color:#ff6b6b; }
+[data-tema="claro"] .contador.instavel strong { color:#ffb044; }
+[data-tema="claro"] .contador.online strong { color:#4ade80; }
+[data-tema="claro"] .contador.alerta { background:#7a141c; animation-name:piscar-preto; }
+@keyframes piscar-preto { to { background:#1e1a12; } }
+[data-tema="claro"] .btn.claro { background:var(--mel); }
+[data-tema="claro"] .btn.claro:hover { background:var(--preto); color:var(--mel-claro); }
+[data-tema="claro"] .btn.tecno { background:var(--preto); color:var(--mel-claro); }
+[data-tema="claro"] .btn.tecno:hover { background:var(--mel); color:var(--preto); }
+[data-tema="claro"] .subtela-topo { background:var(--mel); color:var(--preto); border-bottom:3px solid var(--preto); }
+[data-tema="claro"] .aba { border-color:var(--preto); color:var(--preto); }
+[data-tema="claro"] .aba.ativa { background:var(--preto); color:var(--mel-claro); }
+[data-tema="claro"] :focus-visible { outline:3px solid var(--preto); outline-offset:2px; }

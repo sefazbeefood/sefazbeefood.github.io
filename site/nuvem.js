@@ -36,7 +36,7 @@
     var mostrar = function () {
       var d = document.createElement('div');
       d.setAttribute('role', 'alert');
-      d.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#1e1a12;color:#ffd84d;font-family:Segoe UI,Arial,sans-serif;text-align:center;padding:20px';
+      d.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;' + (document.documentElement.getAttribute('data-tema') === 'escuro' ? 'background:#1e1a12;color:#ffd84d' : 'background:#f5b800;color:#1e1a12') + ';font-family:Segoe UI,Arial,sans-serif;text-align:center;padding:20px';
       d.innerHTML = '<div><h1 style="font-size:clamp(36px,9vw,72px);margin:0 0 12px;letter-spacing:.05em">BEEFOOD</h1><p style="font-size:18px;margin:0">' + msg + '</p></div>';
       document.body.appendChild(d);
       document.title = 'Acesso restrito';
