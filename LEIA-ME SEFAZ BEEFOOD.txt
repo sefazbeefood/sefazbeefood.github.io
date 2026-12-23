@@ -27,7 +27,7 @@ QUEM DISPARA A COLETA (a cada 15 min)
 
 AVISOS NO DISCORD (servidor beefood 3, canal -sefaz-)
   A cada coleta, se a SEFAZ estiver instável ou fora do ar, o coletor manda um aviso com o
-  link do site. Se o mesmo servidor seguir com problema em 2 coletas seguidas, marca @here
+  link do site. Se o mesmo servidor seguir com problema em 2 coletas seguidas, avisa que continua, sem marcar ninguém
   (uma vez por queda). Quando normaliza (2 coletas normais seguidas), avisa que voltou. As regras estão em coletor/discord.js.
   O endereço do webhook fica só no secret DISCORD_WEBHOOK do GitHub. Quem tem esse endereço
   consegue postar no canal: não coloque no código nem mande para ninguém.
