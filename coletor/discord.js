@@ -4,42 +4,56 @@
 //  - uma mensagem por coleta, com os estados agrupados;
 //  - NFC-e que falhou uma vez é testada de novo na hora; só avisa se falhar outra vez;
 //  - lentidão leve na Tecnospeed (nível 2, até 5 s) não gera aviso;
-//  - o mesmo estado/documento só é avisado de novo se piorar, ou se ficar 60 min normal e cair outra vez.
+//  - o mesmo estado/documento só é avisado de novo se piorar, ou se cair outra vez depois do aviso de volta;
+//  - "voltou ao normal" só sai depois de 2 coletas normais seguidas (~15 min), para não anunciar volta falsa.
 'use strict';
 const SITE = 'https://sefazbeefood.github.io/';
-const ESPERA_MS = 60 * 60000;
+const VALIDADE_MS = 120 * 60000;
+const NORMAIS = 2;
 const PESO = { instavel: 1, fora: 2 };
 
-// junta as duas fontes: { 'SP|nfe': { uf, doc, status, motivo } | null (normal) }; sem leitura = não entra
+// junta as duas fontes: 'SP|nfe' -> { status, motivo, fontes } com problema, ou { normal: true, fontes lidas };
+// sem leitura ou com lentidão leve = não entra (nem problema, nem volta ao normal)
 function situacao(oficial, tecno, naoConfirmados) {
   const r = {};
   const ts = Object.fromEntries(tecno.ufs.map(u => [u.uf, u]));
   for (const u of oficial.ufs) for (const doc of ['nfe', 'nfce']) {
-    const o = u[doc], t = ts[u.uf][doc], achados = [];
-    if (PESO[o.status] && !(doc === 'nfce' && naoConfirmados.has(o.autorizador))) {
+    const o = u[doc], t = ts[u.uf][doc], achados = [], lidas = [];
+    if (o.status === 'online' || (doc === 'nfce' && naoConfirmados.has(o.autorizador))) lidas.push('oficial');
+    else if (PESO[o.status]) {
       const det = doc === 'nfe' ? (o.problemas || []).join(', ') : String(o.detalhe || '').replace(' — confirmando…', '');
-      achados.push({ status: o.status, motivo: 'Servidor ' + o.autorizador + (det ? ': ' + det : '') });
+      achados.push({ fonte: 'oficial', status: o.status, motivo: 'Servidor ' + o.autorizador + (det ? ': ' + det : '') });
     }
-    if (PESO[t.status] && t.nivel >= 3) achados.push({ status: t.status, motivo: 'Tecnospeed: ' + t.texto });
+    if (t.status === 'online') lidas.push('tecnospeed');
+    else if (PESO[t.status] && t.nivel >= 3) achados.push({ fonte: 'tecnospeed', status: t.status, motivo: 'Tecnospeed: ' + t.texto });
+    const lentoLeve = PESO[t.status] && t.nivel < 3;
     if (achados.length) {
       const status = achados.some(a => a.status === 'fora') ? 'fora' : 'instavel';
-      r[u.uf + '|' + doc] = { uf: u.uf, doc, status, motivo: achados.map(a => a.motivo).join(' · ') };
-    } else if (o.status !== 'desconhecido' || t.status !== 'desconhecido') r[u.uf + '|' + doc] = null;
+      r[u.uf + '|' + doc] = { uf: u.uf, doc, status, motivo: achados.map(a => a.motivo).join(' · '), fontes: achados.map(a => a.fonte) };
+    } else if (lidas.length && !lentoLeve) r[u.uf + '|' + doc] = { uf: u.uf, doc, normal: true, fontes: lidas };
   }
   return r;
 }
 
-// compara com o que já foi avisado; devolve os avisos novos e a memória atualizada
+// compara com o que já foi avisado; devolve os avisos novos, os que voltaram ao normal e a memória atualizada
 function decidir(atual, memoria, agoraMs) {
-  const mem = { ...memoria }, novos = [];
+  const mem = { ...memoria }, novos = [], voltaram = [];
   for (const [chave, p] of Object.entries(atual)) {
     const antes = mem[chave];
-    if (!p) { if (antes && agoraMs - antes.visto >= ESPERA_MS) delete mem[chave]; continue; }
-    const vale = antes && agoraMs - antes.visto < ESPERA_MS * 2; // sem leituras por muito tempo: avisa de novo
-    if (!vale || PESO[p.status] > PESO[antes.status]) { novos.push(p); mem[chave] = { status: p.status, visto: agoraMs }; }
-    else mem[chave] = { status: antes.status, visto: agoraMs };
+    if (p.normal) {
+      // só conta como normal se a fonte que acusou o problema foi lida de novo
+      if (!antes || !(antes.fontes || []).every(f => p.fontes.includes(f))) continue;
+      const normais = (antes.normais || 0) + 1;
+      if (normais >= NORMAIS) { voltaram.push(p); delete mem[chave]; } else mem[chave] = { ...antes, normais };
+      continue;
+    }
+    const vale = antes && agoraMs - antes.visto < VALIDADE_MS; // sem leituras por muito tempo: avisa de novo
+    const fontes = [...new Set([...((antes && antes.fontes) || []), ...p.fontes])];
+    const avisa = !vale || PESO[p.status] > PESO[antes.status];
+    if (avisa) novos.push(p);
+    mem[chave] = { status: avisa ? p.status : antes.status, visto: agoraMs, fontes };
   }
-  return { novos, memoria: mem };
+  return { novos, voltaram, memoria: mem };
 }
 
 function mensagem(novos, agora) {
@@ -55,6 +69,13 @@ function mensagem(novos, agora) {
     ':** ' + g.ufs.join(', ') + '\n' + g.motivo).join('\n\n');
   if (linhas.length > 3500) linhas = linhas.slice(0, 3500) + '…';
   return corpo(fora ? '🔴 SEFAZ fora do ar' : '🟡 SEFAZ instável', linhas, fora ? 0xd62828 : 0xffc107, agora);
+}
+function mensagemVolta(voltaram, agora) {
+  const linhas = [['nfe', 'NF-e'], ['nfce', 'NFC-e']].map(([doc, nome]) => {
+    const ufs = voltaram.filter(p => p.doc === doc).map(p => p.uf);
+    return ufs.length ? '🟢 **' + nome + ' funcionando:** ' + ufs.join(', ') : '';
+  }).filter(Boolean).join('\n');
+  return corpo('✅ SEFAZ voltou ao normal', linhas, 0x2e9e4f, agora);
 }
 function corpo(titulo, texto, cor, agora) {
   return {
@@ -88,8 +109,13 @@ async function avisar({ webhook, teste, oficial, tecno, memoria, retestar, agora
       console.log('Discord: mensagem de teste enviada.');
     }
     const naoConfirmados = await retestar();
-    const { novos, memoria: nova } = decidir(situacao(oficial, tecno, naoConfirmados), memoria, Date.parse(agora));
-    if (novos.length) await envio(webhook, mensagem(novos, agora));
+    const { novos, voltaram, memoria: nova } = decidir(situacao(oficial, tecno, naoConfirmados), memoria, Date.parse(agora));
+    const partes = [];
+    if (novos.length) partes.push(mensagem(novos, agora));
+    if (voltaram.length) partes.push(mensagemVolta(voltaram, agora));
+    // tudo em uma única mensagem: ou vai inteiro, ou a próxima coleta tenta de novo
+    if (partes.length) await envio(webhook, { ...partes[0], embeds: partes.flatMap(m => m.embeds) });
+    if (voltaram.length) console.log('Discord: aviso de volta ao normal enviado (' + voltaram.map(p => p.uf + ' ' + p.doc).join(', ') + ').');
     console.log('Discord: ' + (novos.length ? 'aviso enviado (' + novos.map(p => p.uf + ' ' + p.doc).join(', ') + ').' : 'nada novo para avisar.'));
     return nova;
   } catch (e) { console.log('Discord: aviso NÃO enviado: ' + e.message); return memoria; }
