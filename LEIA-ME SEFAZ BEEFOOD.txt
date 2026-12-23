@@ -24,3 +24,11 @@ QUEM DISPARA A COLETA (a cada 15 min)
   antes disso, gere outro token igual e troque no cronjob (EDIT > ADVANCED > Headers).
   Se a coleta parar: veja o HISTORY do cronjob no cron-job.org, ou clique em
   "Run workflow" em Actions > Coletar status SEFAZ no GitHub.
+
+AVISOS NO DISCORD (servidor beefood 3, canal -sefaz-)
+  A cada coleta, se a SEFAZ estiver instável ou fora do ar, o coletor manda um aviso com o
+  link do site. As regras estão em coletor/discord.js.
+  O endereço do webhook fica só no secret DISCORD_WEBHOOK do GitHub. Quem tem esse endereço
+  consegue postar no canal: não coloque no código nem mande para ninguém.
+  Para testar: GitHub > Actions > Coletar status SEFAZ > Run workflow > marque
+  "Enviar uma mensagem de teste no Discord".

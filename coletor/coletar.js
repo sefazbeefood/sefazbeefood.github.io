@@ -9,6 +9,7 @@ const tls = require('tls');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const discord = require('./discord.js');
 
 const CHAVE = process.env.CHAVE_ACESSO || '';
 if (CHAVE.length < 16) { console.error('Defina o segredo CHAVE_ACESSO (mínimo 16 caracteres).'); process.exit(1); }
@@ -212,6 +213,19 @@ function registrar(montado, anterior, historico, autorDe) {
     fontes: { nfe: { consultadoEm: agora, erro: erros.nfe || null, intervaloSeg: INTERVALO_SEG }, nfce: { consultadoEm: agora, erro: erros.nfce || null, intervaloSeg: INTERVALO_SEG } },
   };
   const rTs = registrar(tecno, interno.anteriorTecno, ant.historicoTecno || [], () => 'Tecnospeed');
+
+  // ----- avisos no Discord -----
+  interno.discord = await discord.avisar({
+    webhook: process.env.DISCORD_WEBHOOK, teste: process.env.TESTE_DISCORD === 'true', oficial, tecno, memoria: interno.discord, agora,
+    // servidores NFC-e com a primeira falha: espera 20 s e testa de novo; devolve os que voltaram a responder
+    retestar: async () => {
+      const suspeitos = Object.keys(autNFCe).filter(a => autNFCe[a].status === 'instavel');
+      if (!suspeitos.length) return new Set();
+      await new Promise(ok => setTimeout(ok, 20000));
+      const r = await Promise.all(suspeitos.map(async a => [a, await testarConexao(NFCE[a])]));
+      return new Set(r.filter(([, t]) => t.respondeu && t.ms <= LENTO_MS).map(([a]) => a));
+    },
+  });
 
   fs.mkdirSync(SAIDA, { recursive: true });
   fs.writeFileSync(path.join(SAIDA, 'status.enc'), cifrar({ oficial, tecnospeed: tecno, historicoOficial: rOf.historico, historicoTecno: rTs.historico, interno }));

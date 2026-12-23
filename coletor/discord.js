@@ -1,0 +1,97 @@
+// Monitor SEFAZ — BeeFood · avisos de instabilidade no Discord (canal -sefaz-)
+// O endereço do webhook fica SÓ no segredo DISCORD_WEBHOOK do repositório (nunca no código nem no log).
+// Regras para não encher o canal:
+//  - uma mensagem por coleta, com os estados agrupados;
+//  - NFC-e que falhou uma vez é testada de novo na hora; só avisa se falhar outra vez;
+//  - lentidão leve na Tecnospeed (nível 2, até 5 s) não gera aviso;
+//  - o mesmo estado/documento só é avisado de novo se piorar, ou se ficar 60 min normal e cair outra vez.
+'use strict';
+const SITE = 'https://sefazbeefood.github.io/';
+const ESPERA_MS = 60 * 60000;
+const PESO = { instavel: 1, fora: 2 };
+
+// junta as duas fontes: { 'SP|nfe': { uf, doc, status, motivo } | null (normal) }; sem leitura = não entra
+function situacao(oficial, tecno, naoConfirmados) {
+  const r = {};
+  const ts = Object.fromEntries(tecno.ufs.map(u => [u.uf, u]));
+  for (const u of oficial.ufs) for (const doc of ['nfe', 'nfce']) {
+    const o = u[doc], t = ts[u.uf][doc], achados = [];
+    if (PESO[o.status] && !(doc === 'nfce' && naoConfirmados.has(o.autorizador))) {
+      const det = doc === 'nfe' ? (o.problemas || []).join(', ') : String(o.detalhe || '').replace(' — confirmando…', '');
+      achados.push({ status: o.status, motivo: 'Servidor ' + o.autorizador + (det ? ': ' + det : '') });
+    }
+    if (PESO[t.status] && t.nivel >= 3) achados.push({ status: t.status, motivo: 'Tecnospeed: ' + t.texto });
+    if (achados.length) {
+      const status = achados.some(a => a.status === 'fora') ? 'fora' : 'instavel';
+      r[u.uf + '|' + doc] = { uf: u.uf, doc, status, motivo: achados.map(a => a.motivo).join(' · ') };
+    } else if (o.status !== 'desconhecido' || t.status !== 'desconhecido') r[u.uf + '|' + doc] = null;
+  }
+  return r;
+}
+
+// compara com o que já foi avisado; devolve os avisos novos e a memória atualizada
+function decidir(atual, memoria, agoraMs) {
+  const mem = { ...memoria }, novos = [];
+  for (const [chave, p] of Object.entries(atual)) {
+    const antes = mem[chave];
+    if (!p) { if (antes && agoraMs - antes.visto >= ESPERA_MS) delete mem[chave]; continue; }
+    const vale = antes && agoraMs - antes.visto < ESPERA_MS * 2; // sem leituras por muito tempo: avisa de novo
+    if (!vale || PESO[p.status] > PESO[antes.status]) { novos.push(p); mem[chave] = { status: p.status, visto: agoraMs }; }
+    else mem[chave] = { status: antes.status, visto: agoraMs };
+  }
+  return { novos, memoria: mem };
+}
+
+function mensagem(novos, agora) {
+  const grupos = new Map();
+  for (const p of novos) {
+    const k = [p.status, p.doc, p.motivo].join('|');
+    if (!grupos.has(k)) grupos.set(k, { ...p, ufs: [] });
+    grupos.get(k).ufs.push(p.uf);
+  }
+  const fora = novos.some(p => p.status === 'fora');
+  let linhas = [...grupos.values()].sort((a, b) => PESO[b.status] - PESO[a.status]).map(g =>
+    (g.status === 'fora' ? '🔴 ' : '🟡 ') + '**' + (g.doc === 'nfe' ? 'NF-e' : 'NFC-e') + (g.status === 'fora' ? ' fora do ar' : ' instável') +
+    ':** ' + g.ufs.join(', ') + '\n' + g.motivo).join('\n\n');
+  if (linhas.length > 3500) linhas = linhas.slice(0, 3500) + '…';
+  return corpo(fora ? '🔴 SEFAZ fora do ar' : '🟡 SEFAZ instável', linhas, fora ? 0xd62828 : 0xffc107, agora);
+}
+function corpo(titulo, texto, cor, agora) {
+  return {
+    username: 'SEFAZ BEEFOOD', allowed_mentions: { parse: [] },
+    embeds: [{ title: titulo, url: SITE, color: cor, timestamp: agora,
+      description: texto + '\n\n🔗 **[Abrir o Monitor SEFAZ](' + SITE + ')**\n' + SITE }],
+  };
+}
+
+async function enviar(webhook, msg) {
+  if (!/^https:\/\/(?:\w+\.)?discord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks\/\d+\/[\w-]+$/.test(webhook)) throw new Error('o segredo DISCORD_WEBHOOK não é um endereço de webhook do Discord');
+  for (let i = 0; i < 2; i++) {
+    let r;
+    try {
+      r = await fetch(webhook + '?wait=true', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(msg), signal: AbortSignal.timeout(15000) });
+    } catch { throw new Error('sem conexão com o Discord'); } // sem detalhes: o erro poderia conter o endereço
+    if (r.ok) return;
+    if (r.status !== 429 || i) throw new Error('o Discord respondeu HTTP ' + r.status);
+    const espera = Number(r.headers.get('retry-after')) || 5;
+    await new Promise(ok => setTimeout(ok, Math.min(espera, 30) * 1000));
+  }
+}
+
+// Nunca derruba a coleta. Se o envio falhar, a memória não muda e a próxima coleta tenta de novo.
+async function avisar({ webhook, teste, oficial, tecno, memoria, retestar, agora, envio = enviar }) {
+  webhook = String(webhook || '').trim(); memoria = memoria || {};
+  if (!webhook) { console.log('Discord: segredo DISCORD_WEBHOOK não configurado, nenhum aviso enviado.'); return memoria; }
+  try {
+    if (teste) {
+      await envio(webhook, corpo('✅ Teste do aviso SEFAZ', 'Os avisos de instabilidade da SEFAZ vão chegar neste canal.', 0x2e9e4f, agora));
+      console.log('Discord: mensagem de teste enviada.');
+    }
+    const naoConfirmados = await retestar();
+    const { novos, memoria: nova } = decidir(situacao(oficial, tecno, naoConfirmados), memoria, Date.parse(agora));
+    if (novos.length) await envio(webhook, mensagem(novos, agora));
+    console.log('Discord: ' + (novos.length ? 'aviso enviado (' + novos.map(p => p.uf + ' ' + p.doc).join(', ') + ').' : 'nada novo para avisar.'));
+    return nova;
+  } catch (e) { console.log('Discord: aviso NÃO enviado: ' + e.message); return memoria; }
+}
+module.exports = { avisar, situacao, decidir, mensagem, enviar };

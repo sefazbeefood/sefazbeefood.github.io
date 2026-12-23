@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '7-59/15 * * * *'   # a cada 15 min (aos 7, 22, 37 e 52 de cada hora); o GitHub pode atrasar alguns minutos
   workflow_dispatch:
+    inputs:
+      teste_discord:
+        description: 'Enviar uma mensagem de teste no Discord'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -33,6 +38,8 @@ jobs:
       - name: Coletar (Portal Nacional, NFC-e e Tecnospeed)
         env:
           CHAVE_ACESSO: ${{ secrets.CHAVE_ACESSO }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          TESTE_DISCORD: ${{ inputs.teste_discord }}
         run: node coletor/coletar.js anterior/status.enc
 
       - name: Publicar os dados criptografados (ramo "dados", só a última versão)
