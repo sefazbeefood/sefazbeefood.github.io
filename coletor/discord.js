@@ -5,11 +5,13 @@
 //  - NFC-e que falhou uma vez é testada de novo na hora; só avisa se falhar outra vez;
 //  - lentidão leve na Tecnospeed (nível 2, até 5 s) não gera aviso;
 //  - o mesmo estado/documento só é avisado de novo se piorar, ou se cair outra vez depois do aviso de volta;
+//  - se o mesmo servidor continuar com problema em 2 coletas seguidas, marca @here (uma vez por queda);
 //  - "voltou ao normal" só sai depois de 2 coletas normais seguidas (~15 min), para não anunciar volta falsa.
 'use strict';
 const SITE = 'https://sefazbeefood.github.io/';
 const VALIDADE_MS = 120 * 60000;
 const NORMAIS = 2;
+const SEGUIDAS_HERE = 2;
 const PESO = { instavel: 1, fora: 2 };
 
 // junta as duas fontes: 'SP|nfe' -> { status, motivo, fontes } com problema, ou { normal: true, fontes lidas };
@@ -37,26 +39,29 @@ function situacao(oficial, tecno, naoConfirmados) {
 
 // compara com o que já foi avisado; devolve os avisos novos, os que voltaram ao normal e a memória atualizada
 function decidir(atual, memoria, agoraMs) {
-  const mem = { ...memoria }, novos = [], voltaram = [];
+  const mem = { ...memoria }, novos = [], voltaram = [], persistem = [];
   for (const [chave, p] of Object.entries(atual)) {
     const antes = mem[chave];
     if (p.normal) {
       // só conta como normal se a fonte que acusou o problema foi lida de novo
       if (!antes || !(antes.fontes || []).every(f => p.fontes.includes(f))) continue;
       const normais = (antes.normais || 0) + 1;
-      if (normais >= NORMAIS) { voltaram.push(p); delete mem[chave]; } else mem[chave] = { ...antes, normais };
+      if (normais >= NORMAIS) { voltaram.push(p); delete mem[chave]; } else mem[chave] = { ...antes, normais, seguidas: 0 };
       continue;
     }
     const vale = antes && agoraMs - antes.visto < VALIDADE_MS; // sem leituras por muito tempo: avisa de novo
     const fontes = [...new Set([...((antes && antes.fontes) || []), ...p.fontes])];
     const avisa = !vale || PESO[p.status] > PESO[antes.status];
-    if (avisa) novos.push(p);
-    mem[chave] = { status: avisa ? p.status : antes.status, visto: agoraMs, fontes };
+    const seguidas = vale ? (antes.seguidas ?? 1) + 1 : 1;
+    let chamou = !!(vale && antes.chamou);
+    if (seguidas >= SEGUIDAS_HERE && !chamou) { persistem.push(p); chamou = true; } // continua instável: chama a equipe
+    else if (avisa) novos.push(p);
+    mem[chave] = { status: avisa ? p.status : antes.status, visto: agoraMs, fontes, seguidas, chamou };
   }
-  return { novos, voltaram, memoria: mem };
+  return { novos, voltaram, persistem, memoria: mem };
 }
 
-function mensagem(novos, agora) {
+function mensagem(novos, agora, continua) {
   const grupos = new Map();
   for (const p of novos) {
     const k = [p.status, p.doc, p.motivo].join('|');
@@ -68,7 +73,8 @@ function mensagem(novos, agora) {
     (g.status === 'fora' ? '🔴 ' : '🟡 ') + '**' + (g.doc === 'nfe' ? 'NF-e' : 'NFC-e') + (g.status === 'fora' ? ' fora do ar' : ' instável') +
     ':** ' + g.ufs.join(', ') + '\n' + g.motivo).join('\n\n');
   if (linhas.length > 3500) linhas = linhas.slice(0, 3500) + '…';
-  return corpo(fora ? '🔴 SEFAZ fora do ar' : '🟡 SEFAZ instável', linhas, fora ? 0xd62828 : 0xffc107, agora);
+  const titulo = continua ? (fora ? '🚨 SEFAZ continua fora do ar' : '🚨 SEFAZ continua instável') : (fora ? '🔴 SEFAZ fora do ar' : '🟡 SEFAZ instável');
+  return corpo(titulo, linhas, fora ? 0xd62828 : 0xffc107, agora);
 }
 function mensagemVolta(voltaram, agora) {
   const linhas = [['nfe', 'NF-e'], ['nfce', 'NFC-e']].map(([doc, nome]) => {
@@ -109,12 +115,17 @@ async function avisar({ webhook, teste, oficial, tecno, memoria, retestar, agora
       console.log('Discord: mensagem de teste enviada.');
     }
     const naoConfirmados = await retestar();
-    const { novos, voltaram, memoria: nova } = decidir(situacao(oficial, tecno, naoConfirmados), memoria, Date.parse(agora));
+    const { novos, voltaram, persistem, memoria: nova } = decidir(situacao(oficial, tecno, naoConfirmados), memoria, Date.parse(agora));
     const partes = [];
+    if (persistem.length) {
+      const m = mensagem(persistem, agora, true);
+      partes.push({ ...m, content: '@here ' + m.embeds[0].title, allowed_mentions: { parse: ['everyone'] } }); // "everyone" é o que libera o @here na API
+    }
     if (novos.length) partes.push(mensagem(novos, agora));
     if (voltaram.length) partes.push(mensagemVolta(voltaram, agora));
     // tudo em uma única mensagem: ou vai inteiro, ou a próxima coleta tenta de novo
     if (partes.length) await envio(webhook, { ...partes[0], embeds: partes.flatMap(m => m.embeds) });
+    if (persistem.length) console.log('Discord: @here enviado, continua com problema (' + persistem.map(p => p.uf + ' ' + p.doc).join(', ') + ').');
     if (voltaram.length) console.log('Discord: aviso de volta ao normal enviado (' + voltaram.map(p => p.uf + ' ' + p.doc).join(', ') + ').');
     console.log('Discord: ' + (novos.length ? 'aviso enviado (' + novos.map(p => p.uf + ' ' + p.doc).join(', ') + ').' : 'nada novo para avisar.'));
     return nova;
