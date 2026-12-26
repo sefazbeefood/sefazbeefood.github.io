@@ -50,6 +50,16 @@
     <p id="aviso" class="aviso" hidden></p>
   </section>
 
+  <section class="grupo" id="consulta" aria-label="Consultar cliente">
+    <h2>Consultar cliente por CNPJ</h2>
+    <form id="formCnpj" class="filtros">
+      <input id="cnpj" class="busca" type="text" maxlength="24" placeholder="Digite ou cole o CNPJ…" aria-label="CNPJ do cliente" autocomplete="off" spellcheck="false">
+      <button class="btn" id="btnCnpj" type="submit">Consultar</button>
+    </form>
+    <div id="resCnpj" class="res-cnpj" aria-live="polite"></div>
+    <p class="nota" style="padding-top:14px">Mostra Inscrição Estadual, situação e regime tributário, sem login. Limite de 3 consultas por minuto. Os dados vêm de bases públicas (CNPJ.ws e Receita Federal) e podem ter atraso. Para confirmar: <a class="link" href="http://www.sintegra.gov.br/" target="_blank" rel="noopener">Sintegra do estado</a> · <a class="link" href="https://www8.receita.fazenda.gov.br/SimplesNacional/aplicacoes.aspx?id=21" target="_blank" rel="noopener">Simples Nacional</a></p>
+  </section>
+
   <section class="grupo" aria-label="Estados com problema">
     <h2>Estados com servidor caído ou instável</h2>
     <div id="problemas" class="problemas"><p class="tudo-ok">Carregando…</p></div>
@@ -112,5 +122,6 @@
 <script src="abelhas.js"></script>
 <script src="nuvem.js" data-fonte="unificado"></script>
 <script src="unificado.js"></script>
+<script src="cnpj.js"></script>
 </body>
 </html>

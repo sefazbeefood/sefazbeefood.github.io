@@ -113,3 +113,16 @@ button.btn { cursor:pointer; font-family:inherit; }
 .tabela-unificada th:last-child, .tabela-unificada td:last-child { text-align:left; }
 .fontes-det { margin:0 0 6px !important; line-height:1.7; }
 .tag-fonte { font-size:11px; font-weight:800; padding:2px 8px; border-radius:6px; background:var(--preto); color:var(--mel-claro); }
+
+/* ---------- consulta de cliente por CNPJ ---------- */
+.res-cnpj h3 { margin:18px 20px 8px; font-size:18px; }
+.res-cnpj .aviso { margin:14px 20px; }
+.ficha { margin:0 20px; display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px 24px; }
+.ficha dt { font-size:13px; color:var(--muted); }
+.ficha dd { margin:2px 0 0; overflow-wrap:anywhere; }
+.ficha small { display:block; color:var(--muted); }
+.res-cnpj .ie { font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; }
+.res-cnpj table { table-layout:auto; }
+.res-cnpj .rolar th, .res-cnpj .rolar td { width:auto; text-align:left; white-space:nowrap; }
+#consulta .link { color:inherit; font-weight:700; }
+@media (max-width:600px) { .res-cnpj .rolar th, .res-cnpj .rolar td { padding-left:8px; padding-right:8px; } .res-cnpj .rolar th { font-size:11px; letter-spacing:0; } .res-cnpj .ie { font-size:15px; } }
