@@ -6,7 +6,26 @@
   var form = document.getElementById('formCnpj'), campo = document.getElementById('cnpj');
   var botao = document.getElementById('btnCnpj'), saida = document.getElementById('resCnpj');
   if (!form) return;
-  var guardados = {}, pedido = 0;
+  var guardados = {}, pedido = 0, campoUf = document.getElementById('ufCnpj');
+  // consultas oficiais que abrem sem gov.br (testadas em 26/12/2026); os outros estados vão para o portal do Sintegra
+  var OFICIAL = {
+    AM: 'http://www.sefaz.am.gov.br/sintegra/sintegra0.asp',
+    CE: 'https://servicos.sefaz.ce.gov.br/internet/Sintegra/Sintegra.Asp?estado=CE',
+    DF: 'https://ww1.receita.fazenda.df.gov.br/icms/sintegra-consulta',
+    GO: 'http://appasp.sefaz.go.gov.br/Sintegra/Consulta/default.asp',
+    MS: 'https://servicos.efazenda.ms.gov.br/consultapublica/Home/Index',
+    MT: 'https://www.sefaz.mt.gov.br/cadastro/emissaocartao/emissaocartaocontribuinteacessodireto',
+    PB: 'https://www4.sefaz.pb.gov.br/sintegra',
+    PR: 'https://sintegra.paas.pr.gov.br/',
+    RO: 'http://www.sefin.ro.gov.br/sint_consul.asp',
+    RR: 'https://portalapp.sefaz.rr.gov.br/siate/servlet/wp_siate_consultasintegra',
+    RS: 'https://www.sefaz.rs.gov.br/consultas/contribuinte',
+    SC: 'https://sat.sef.sc.gov.br/tax.NET/Sat.Cadastro.Web/ComprovanteIE/Consulta.aspx',
+    TO: 'http://sintegra.sefaz.to.gov.br'
+  };
+  function linkOficial(uf) {
+    return '<a class="link" href="' + (OFICIAL[uf] || 'http://www.sintegra.gov.br/') + '" target="_blank" rel="noopener">' + (OFICIAL[uf] ? 'Consulta oficial de ' + uf : 'Portal do Sintegra' + (uf ? ' (escolha ' + uf + ')' : '')) + '</a>';
+  }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function selo(st, txt) { return '<span class="selo ' + st + '">' + esc(txt) + '</span>'; }
@@ -68,15 +87,15 @@
   function sn(v, dt, ws) { return v === true ? 'Sim' + (data(dt) ? ', desde ' + data(dt) : '') : v === false ? 'Não' : ws ? 'Sem registro' : 'Não confirmado agora'; }
 
   // junta as duas fontes em uma ficha só: cada item é [rótulo, texto, html opcional]
-  function ficha(c, ws, rf) {
+  function ficha(c, ws, rf, ufPedida) {
     var e = ws ? ws.estabelecimento : {}, r = rf || {}, s = ws && ws.simples || {}, reg = regime(ws, rf);
     var sit = e.situacao_cadastral || r.descricao_situacao_cadastral || 'Não informada', ativa = /^ativa$/i.test(sit);
-    var uf = (e.estado || {}).sigla || r.uf, ies = (e.inscricoes_estaduais || []).slice();
+    var ufCad = (e.estado || {}).sigla || r.uf, uf = ufPedida || ufCad, ies = (e.inscricoes_estaduais || []).slice();
     ies.sort(function (a, b) {
       var x = (a.estado || {}).sigla || '', y = (b.estado || {}).sigla || '';
       return (y === uf) - (x === uf) || (b.ativo === true) - (a.ativo === true) || x.localeCompare(y);
     });
-    var doEstado = ies.filter(function (i) { return (i.estado || {}).sigla === uf; })[0];
+    var doEstado = ies.filter(function (i) { return (i.estado || {}).sigla === uf; });
     var motivo = ativa ? '' : r.descricao_motivo_situacao_cadastral;
     var desde = data(e.data_situacao_cadastral || r.data_situacao_cadastral);
     var simples = simNao(s.simples), mei = simNao(s.mei);
@@ -87,14 +106,14 @@
     var cep = String(e.cep || r.cep || '').replace(/^(\d{5})(\d{3})$/, '$1-$2');
     var semIe = !ws ? 'Não consultada agora' : ies.length ? 'Nenhuma em ' + uf + ' (veja os outros estados abaixo)' : 'Nenhuma nesta base';
     return {
-      nome: ws ? ws.razao_social : r.razao_social, ies: ies, uf: uf,
+      nome: ws ? ws.razao_social : r.razao_social, ies: ies, uf: uf, ufCad: ufCad, achouIe: doEstado.length > 0,
       principal: [
         ['CNPJ', formatar(c)],
         ['Razão social', ws ? ws.razao_social : r.razao_social],
         ['Nome fantasia', e.nome_fantasia || r.nome_fantasia || 'Não informado'],
         ['Situação do CNPJ', junta([sit, desde && 'desde ' + desde, motivo], ' · '), selo(ativa ? 'online' : 'fora', sit) + '<small>' + esc(junta([desde && 'Desde ' + desde, motivo], ' · ')) + '</small>'],
-        ['Inscrição Estadual (IE)' + (uf ? ' · ' + uf : ''), doEstado ? doEstado.inscricao_estadual + (doEstado.ativo === true ? ' (ativa)' : doEstado.ativo === false ? ' (inativa)' : '') : semIe,
-          doEstado ? '<b class="ie">' + esc(doEstado.inscricao_estadual) + '</b> ' + seloIe(doEstado) : ''],
+        ['Inscrição Estadual (IE)' + (uf ? ' · ' + uf : ''), doEstado.length ? doEstado.map(textoIe).join(', ') : semIe,
+          (doEstado.length ? doEstado.map(function (i) { return '<b class="ie">' + esc(i.inscricao_estadual) + '</b> ' + seloIe(i); }).join('<br>') : esc(semIe)) + '<small>' + linkOficial(uf) + '</small>'],
         ['Inscrição Municipal (IM)', 'Não disponível em base pública', 'Não disponível em base pública<small>Só a prefeitura informa. Peça ao cliente ou veja no alvará ou em uma nota de serviço dele.</small>'],
         ['Regime de tributação', reg.nome + '. ' + reg.obs.join(' '), '<b>' + esc(reg.nome) + '</b>' + reg.obs.map(function (o) { return '<small>' + esc(o) + '</small>'; }).join('')],
         ['Simples Nacional', sn(simples, s.data_opcao_simples || r.data_opcao_pelo_simples, ws)],
@@ -102,7 +121,7 @@
       ],
       contato: [
         ['Endereço', junta([junta([rua, e.numero || r.numero], ', '), e.complemento || r.complemento, e.bairro || r.bairro], ' · ')],
-        ['Cidade', junta([(e.cidade || {}).nome || r.municipio, uf], ' / ')],
+        ['Cidade', junta([(e.cidade || {}).nome || r.municipio, ufCad], ' / ')],
         ['CEP', cep],
         ['Telefone', junta([fone(e.ddd1, e.telefone1) || foneJunto(r.ddd_telefone_1), fone(e.ddd2, e.telefone2) || foneJunto(r.ddd_telefone_2)], ' · ')],
         ['E-mail', e.email || r.email]
@@ -121,6 +140,7 @@
         : (r.qsa || []).map(function (x) { return junta([x.nome_socio, x.qualificacao_socio], ' · '); })
     };
   }
+  function textoIe(i) { return i.inscricao_estadual + (i.ativo === true ? ' (ativa)' : i.ativo === false ? ' (inativa)' : ''); }
   function seloIe(i) { return i.ativo === true ? selo('online', 'Ativa') : i.ativo === false ? selo('fora', 'Inativa') : selo('desconhecido', 'Não informada'); }
   function bloco(l) { return '<dl class="ficha">' + l.map(function (i) { return i[1] ? '<div><dt>' + esc(i[0]) + '</dt><dd>' + (i[2] || esc(i[1])) + '</dd></div>' : ''; }).join('') + '</dl>'; }
   function lista(t, l) { return l.length ? '<details><summary>' + t + ' (' + l.length + ')</summary><ul>' + l.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>' : ''; }
@@ -139,7 +159,7 @@
     navigator.clipboard.writeText(copia).then(function () { volta('Copiado ✓'); }, function () { volta('Não copiou'); });
   };
 
-  function mostrar(c, W, R) {
+  function mostrar(c, W, R, ufPedida) {
     var ws = W.ok ? W.d : null, rf = R.ok ? R.d : null;
     if (!ws && !rf) {
       var sumiu = W.erro === 'naoachou' || R.erro === 'naoachou';
@@ -147,7 +167,7 @@
         : 'As consultas não responderam agora. Tente de novo em 1 minuto.') + '</p>';
       return;
     }
-    var f = ficha(c, ws, rf), ies;
+    var f = ficha(c, ws, rf, ufPedida), ies;
     if (!ws) {
       ies = '<p class="aviso">Não deu para consultar a Inscrição Estadual agora' + (W.erro === 'limite' ? ': o limite é de 3 consultas por minuto na mesma internet' : '') + '. Espere 1 minuto e consulte de novo.</p>';
     } else if (!f.ies.length) {
@@ -158,10 +178,11 @@
       }).join('') + '</tbody></table></div>';
     }
     copia = f.principal.concat(f.contato, f.empresa).filter(function (i) { return i[1]; }).map(function (i) { return i[0] + ': ' + i[1]; })
-      .concat(f.ies.filter(function (i) { return (i.estado || {}).sigla !== f.uf; }).map(function (i) { return 'IE ' + (i.estado || {}).sigla + ': ' + i.inscricao_estadual + (i.ativo === true ? ' (ativa)' : i.ativo === false ? ' (inativa)' : ''); })).join('\n');
+      .concat(f.ies.filter(function (i) { return (i.estado || {}).sigla !== f.uf; }).map(function (i) { return 'IE ' + (i.estado || {}).sigla + ': ' + textoIe(i); })).join('\n');
     document.getElementById('tituloCnpj').textContent = f.nome;
     var corpo = document.getElementById('fichaCnpj');
-    corpo.innerHTML = '<h3>Dados fiscais</h3>' + bloco(f.principal) + (ws && !rf ? '<p class="nota">A base com Lucro Real ou Presumido não respondeu; o regime acima usa só o cadastro do Simples.</p>' : '') +
+    corpo.innerHTML = (ws && ufPedida && !f.achouIe ? '<p class="aviso">Este CNPJ não tem Inscrição Estadual em ' + esc(ufPedida) + ' nesta base' +
+      (f.ufCad && f.ufCad !== ufPedida ? ' (o cadastro dele é em ' + esc(f.ufCad) + '). Se a loja for uma filial, consulte pelo CNPJ da filial' : '') + '. Confirme aqui: ' + linkOficial(ufPedida) + '</p>' : '') + '<h3>Dados fiscais</h3>' + bloco(f.principal) + (ws && !rf ? '<p class="nota">A base com Lucro Real ou Presumido não respondeu; o regime acima usa só o cadastro do Simples.</p>' : '') +
       '<h3>Inscrição Estadual em cada estado</h3>' + ies + '<h3>Endereço e contato</h3>' + bloco(f.contato) + '<h3>Empresa</h3>' + bloco(f.empresa) +
       lista('Atividades secundárias', f.secundarias) + lista('Sócios e administradores', f.socios) +
       '<p class="nota">Bases públicas (CNPJ.ws e Receita Federal), que podem ter atraso.</p>';
@@ -173,16 +194,16 @@
   campo.addEventListener('blur', function () { var c = limpar(campo.value); if (c.length === 14) campo.value = formatar(c); });
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
-    var c = limpar(campo.value), n = ++pedido;
+    var c = limpar(campo.value), uf = campoUf ? campoUf.value : '', n = ++pedido;
     if (!valido(c)) { saida.innerHTML = '<p class="aviso">CNPJ inválido. Confira os 14 caracteres.</p>'; campo.focus(); return; }
     campo.value = formatar(c);
-    if (guardados[c]) { mostrar(c, guardados[c][0], guardados[c][1]); return; }
+    if (guardados[c]) { mostrar(c, guardados[c][0], guardados[c][1], uf); return; }
     botao.disabled = true; botao.textContent = 'Consultando…';
     saida.innerHTML = '<p class="nota">Consultando…</p>';
     Promise.all([buscar('https://publica.cnpj.ws/cnpj/' + c), buscarReceita(c)]).then(function (r) {
       if (n !== pedido) return;
       if (r[0].ok && r[1].ok) guardados[c] = r;
-      mostrar(c, r[0], r[1]);
+      mostrar(c, r[0], r[1], uf);
     }).catch(function () {
       saida.innerHTML = '<p class="aviso">A resposta veio em um formato inesperado. Tente de novo em 1 minuto.</p>';
     }).then(function () { botao.disabled = false; botao.textContent = 'Consultar'; });

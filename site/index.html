@@ -55,10 +55,40 @@
     <h2>Consultar cliente por CNPJ</h2>
     <form id="formCnpj" class="filtros">
       <input id="cnpj" class="busca" type="text" maxlength="24" placeholder="Digite ou cole o CNPJ…" aria-label="CNPJ do cliente" autocomplete="off" spellcheck="false">
+      <select id="ufCnpj" class="busca uf-cnpj" aria-label="Estado da Inscrição Estadual">
+        <option value="">Estado do cadastro (automático)</option>
+        <option value="AC">Acre (AC)</option>
+        <option value="AL">Alagoas (AL)</option>
+        <option value="AP">Amapá (AP)</option>
+        <option value="AM">Amazonas (AM)</option>
+        <option value="BA">Bahia (BA)</option>
+        <option value="CE">Ceará (CE)</option>
+        <option value="DF">Distrito Federal (DF)</option>
+        <option value="ES">Espírito Santo (ES)</option>
+        <option value="GO">Goiás (GO)</option>
+        <option value="MA">Maranhão (MA)</option>
+        <option value="MT">Mato Grosso (MT)</option>
+        <option value="MS">Mato Grosso do Sul (MS)</option>
+        <option value="MG">Minas Gerais (MG)</option>
+        <option value="PA">Pará (PA)</option>
+        <option value="PB">Paraíba (PB)</option>
+        <option value="PR">Paraná (PR)</option>
+        <option value="PE">Pernambuco (PE)</option>
+        <option value="PI">Piauí (PI)</option>
+        <option value="RJ">Rio de Janeiro (RJ)</option>
+        <option value="RN">Rio Grande do Norte (RN)</option>
+        <option value="RS">Rio Grande do Sul (RS)</option>
+        <option value="RO">Rondônia (RO)</option>
+        <option value="RR">Roraima (RR)</option>
+        <option value="SC">Santa Catarina (SC)</option>
+        <option value="SP">São Paulo (SP)</option>
+        <option value="SE">Sergipe (SE)</option>
+        <option value="TO">Tocantins (TO)</option>
+      </select>
       <button class="btn" id="btnCnpj" type="submit">Consultar</button>
     </form>
     <div id="resCnpj" class="res-cnpj" aria-live="polite"></div>
-    <p class="nota" style="padding-top:14px">Mostra Inscrição Estadual, situação e regime tributário, sem login. Limite de 3 consultas por minuto. Os dados vêm de bases públicas (CNPJ.ws e Receita Federal) e podem ter atraso. Para confirmar: <a class="link" href="http://www.sintegra.gov.br/" target="_blank" rel="noopener">Sintegra do estado</a> · <a class="link" href="https://www8.receita.fazenda.gov.br/SimplesNacional/aplicacoes.aspx?id=21" target="_blank" rel="noopener">Simples Nacional</a></p>
+    <p class="nota" style="padding-top:14px">Informe o CNPJ e escolha o estado da Inscrição Estadual. Mostra IE, situação e regime tributário, sem login. Limite de 3 consultas por minuto. Os dados vêm de bases públicas (CNPJ.ws e Receita Federal) e podem ter atraso. Para confirmar: <a class="link" href="http://www.sintegra.gov.br/" target="_blank" rel="noopener">Sintegra do estado</a> · <a class="link" href="https://www8.receita.fazenda.gov.br/SimplesNacional/aplicacoes.aspx?id=21" target="_blank" rel="noopener">Simples Nacional</a></p>
   </section>
 
   <section class="grupo" aria-label="Estados com problema">
