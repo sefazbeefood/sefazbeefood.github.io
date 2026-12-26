@@ -126,3 +126,12 @@ button.btn { cursor:pointer; font-family:inherit; }
 .res-cnpj .rolar th, .res-cnpj .rolar td { width:auto; text-align:left; white-space:nowrap; }
 #consulta .link { color:inherit; font-weight:700; }
 @media (max-width:600px) { .res-cnpj .rolar th, .res-cnpj .rolar td { padding-left:8px; padding-right:8px; } .res-cnpj .rolar th { font-size:11px; letter-spacing:0; } .res-cnpj .ie { font-size:15px; } }
+.janela-cnpj { width:min(960px, 96vw); height:auto; max-height:92vh; color:var(--text); }
+.janela-cnpj .subtela-topo { flex-wrap:nowrap; }
+.janela-cnpj .subtela-topo strong { min-width:0; overflow-wrap:anywhere; }
+.janela-cnpj .subtela-topo .btn { flex:none; }
+.janela-cnpj .res-cnpj { overflow-y:auto; padding-bottom:6px; }
+.res-cnpj details { margin:14px 20px 0; }
+.res-cnpj summary { cursor:pointer; font-weight:700; }
+.res-cnpj details ul { margin:8px 0 0; padding-left:20px; }
+.res-cnpj details li { margin:3px 0; }

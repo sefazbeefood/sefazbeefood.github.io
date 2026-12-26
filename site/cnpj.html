@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consultar CNPJ — BeeFood</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4 92 28v44L50 96 8 72V28z' fill='%23f5b800' stroke='%231e1a12' stroke-width='8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="monitor.css">
+<link rel="stylesheet" href="tema.css">
+<script src="tema.js"></script>
+</head>
+<body>
+<div class="enxame" id="enxame" aria-hidden="true"></div>
+<header class="banner" aria-label="Banner">
+
+    <div class="titulo"><h1 class="marca">BEEFOOD</h1><p class="subtitulo">Consultar CNPJ</p></div>
+  </header>
+<nav class="menu-fontes" aria-label="Visões do monitor">
+  <a href="./">Unificado</a>
+  <a href="./oficial.html">Oficial (SEFAZ)</a>
+  <a href="./tecnospeed.html">Tecnospeed</a>
+  <a href="./cnpj.html" aria-current="page">Consultar CNPJ</a>
+</nav>
+<div class="barra-tema"><button class="botao-tema" id="tema" type="button">🌙 Tema escuro</button></div>
+
+<main>
+  <section class="grupo" id="consulta" aria-label="Consultar cliente">
+    <h2>Consultar cliente por CNPJ</h2>
+    <form id="formCnpj" class="filtros">
+      <input id="cnpj" class="busca" type="text" maxlength="24" placeholder="Digite ou cole o CNPJ…" aria-label="CNPJ do cliente" autocomplete="off" spellcheck="false">
+      <button class="btn" id="btnCnpj" type="submit">Consultar</button>
+    </form>
+    <div id="resCnpj" class="res-cnpj" aria-live="polite"></div>
+    <p class="nota" style="padding-top:14px">Mostra Inscrição Estadual, situação e regime tributário, sem login. Limite de 3 consultas por minuto. Os dados vêm de bases públicas (CNPJ.ws e Receita Federal) e podem ter atraso. Para confirmar: <a class="link" href="http://www.sintegra.gov.br/" target="_blank" rel="noopener">Sintegra do estado</a> · <a class="link" href="https://www8.receita.fazenda.gov.br/SimplesNacional/aplicacoes.aspx?id=21" target="_blank" rel="noopener">Simples Nacional</a></p>
+  </section>
+</main>
+
+<footer>Consultar CNPJ · BeeFood — Fontes: CNPJ.ws, BrasilAPI e Minha Receita (bases públicas)</footer>
+<script src="abelhas.js"></script>
+<script src="nuvem.js" data-fonte="unificado"></script>
+<script>new EventSource('/eventos'); // confere a chave de acesso, como nas outras telas</script>
+<script src="cnpj.js"></script>
+</body>
+</html>
